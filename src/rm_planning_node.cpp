@@ -1,5 +1,5 @@
 #include "rm_planning/rm_planning_node.h"
-#include "rm_radar_msgs/DroneDetection.h"
+#include "ros/time.h"
 
 namespace rm_planning
 {
@@ -36,11 +36,18 @@ void PlanningNode::detectionCallback(const rm_radar_msgs::DroneDetection::ConstP
   last_valid_detection_time_ = msg->header.stamp.isZero() ? ros::Time::now() : msg->header.stamp;
 }
 
+bool isAimming(const ros::Time& time, const ros::Time& last_valid_detection_time,
+               const ros::Duration& target_timeout)
+{
+  return !last_valid_detection_time.isZero() &&
+         (time - last_valid_detection_time <= target_timeout);
+}
+
+
 void PlanningNode::sendCommand(const ros::Time& time)
 {
   gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::AIM);
-   is_aiming_ = !last_valid_detection_time_.isZero() && (time - last_valid_detection_time_ <= target_timeout_);
-  if (is_aiming_)
+  if (PlanningNode::isAimming(time, last_valid_detection_time_, target_timeout_))
     gimbal_cmd_sender_->setAimError(error_x_, error_y_);
   else
     gimbal_cmd_sender_->setAimError(0.0, 0.0);
