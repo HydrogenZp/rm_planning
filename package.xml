@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="2">
+    <name>rm_planning</name>
+    <version>0.0.1</version>
+    <description>Simple gimbal planning node for drone detection.</description>
+    <maintainer email="hyd@example.com">hyd</maintainer>
+
+    <license>BSD</license>
+
+    <buildtool_depend>catkin</buildtool_depend>
+
+    <depend>roscpp</depend>
+    <depend>rm_common</depend>
+    <depend>rm_msgs</depend>
+    <depend>rm_radar_msgs</depend>
+</package>
