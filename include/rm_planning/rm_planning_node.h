@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ros/subscriber.h"
 #include <memory>
 
 #include <ros/ros.h>
@@ -17,9 +18,11 @@ public:
 
 private:
   void detectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg);
+  void lidardetectionCallback (const rm_radar_msgs::DroneDetection::ConstPtr& msg);
   void sendCommand(const ros::Time& time);
 
   ros::Subscriber detection_sub_;
+  ros::Subscriber lidar_detection_sub_;
   ros::NodeHandle gimbal_cmd_sender_nh_;
   std::unique_ptr<rm_common::GimbalCommandSender> gimbal_cmd_sender_;
 
@@ -30,5 +33,6 @@ private:
   double error_y_{};
 
   geometry_msgs::Point radar_approximate_position_{};
+  bool is_aiming_{ false };
 };
 }  // namespace rm_planning

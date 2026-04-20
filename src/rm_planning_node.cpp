@@ -1,4 +1,5 @@
 #include "rm_planning/rm_planning_node.h"
+#include "rm_radar_msgs/DroneDetection.h"
 
 namespace rm_planning
 {
@@ -12,12 +13,18 @@ PlanningNode::PlanningNode(ros::NodeHandle& nh) : gimbal_cmd_sender_nh_(nh, "gim
 
   detection_sub_ = nh.subscribe("/right_camera_Processor/processor/single_result_msg", 1,
                                 &PlanningNode::detectionCallback, this);
+  lidar_detection_sub_ = nh.subscribe("/lidar_detector/lidar_detection", 1, &PlanningNode::lidardetectionCallback, this);
 }
 
 
 void PlanningNode::run()
 {
   sendCommand(ros::Time::now());
+}
+
+void PlanningNode::lidardetectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg){
+  radar_approximate_position_ = msg->centroid;
+  return;
 }
 
 void PlanningNode::detectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg)
@@ -32,8 +39,8 @@ void PlanningNode::detectionCallback(const rm_radar_msgs::DroneDetection::ConstP
 void PlanningNode::sendCommand(const ros::Time& time)
 {
   gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::AIM);
-  const bool target_valid = !last_valid_detection_time_.isZero() && (time - last_valid_detection_time_ <= target_timeout_);
-  if (target_valid)
+   is_aiming_ = !last_valid_detection_time_.isZero() && (time - last_valid_detection_time_ <= target_timeout_);
+  if (is_aiming_)
     gimbal_cmd_sender_->setAimError(error_x_, error_y_);
   else
     gimbal_cmd_sender_->setAimError(0.0, 0.0);
