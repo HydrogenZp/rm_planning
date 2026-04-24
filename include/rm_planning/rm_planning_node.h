@@ -1,14 +1,15 @@
 #pragma once
 
-#include "ros/subscriber.h"
-#include "ros/time.h"
 #include <memory>
 #include <string>
 
 #include <geometry_msgs/PointStamped.h>
 #include <ros/ros.h>
+#include <tf2_ros/buffer.h>
+#include <tf2_ros/transform_listener.h>
 
 #include <rm_common/decision/command_sender.h>
+#include <rm_common/ori_tool.h>
 #include <rm_radar_msgs/DroneDetection.h>
 
 namespace rm_planning
@@ -51,7 +52,16 @@ private:
   double error_x_{};
   double error_y_{};
 
+  tf2_ros::Buffer tf_buffer_;
+  tf2_ros::TransformListener tf_listener_;
   geometry_msgs::Point radar_approximate_position_{};
   std::string radar_frame_id_{};
+
+  XmlRpc::XmlRpcValue yaw_value_{};
+  XmlRpc::XmlRpcValue pitch_value_{};
+  double yaw_min_{}, yaw_max_{}, yaw_inside_vel_{}, yaw_outside_vel_{};
+  double pitch_min_{}, pitch_max_{}, pitch_inside_vel_{}, pitch_outside_vel_{};
+  double yaw_direct_{}, pitch_direct_{};
+  double breach_threshold_{ 0.1 };
 };
 }  // namespace rm_planning

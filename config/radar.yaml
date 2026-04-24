@@ -1,0 +1,18 @@
+loop_rate: 100.0
+target_timeout: 0.1
+radar_target_timeout: 0.1
+min_detection_confidence: 0.0
+
+yaw: [-1.5, 1.5, 0.3, 0.8]
+pitch: [-0.5, 0.5, 0.0, 0.0]
+breach_threshold: 0.1
+
+gimbal_cmd_sender:
+  topic: /controllers/gimbal_controller/command
+  queue_size: 1
+  max_yaw_vel: 6.0
+  max_pitch_vel: 6.0
+  time_constant_rc: 0.05
+  time_constant_pc: 0.05
+  track_timeout: 0.1
+  eject_sensitivity: 1.0

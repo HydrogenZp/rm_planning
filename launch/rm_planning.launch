@@ -1,18 +1,6 @@
 <launch>
+    <arg name="robot_type" default="radar"/>
     <node pkg="rm_planning" type="rm_planning" name="rm_planning" output="screen">
-        <param name="loop_rate" value="100.0"/>
-        <param name="target_timeout" value="0.1"/>
-        <param name="min_detection_confidence" value="0.0"/>
-
-        <rosparam param="gimbal_cmd_sender">
-            topic: /controllers/gimbal_controller/command
-            queue_size: 1
-            max_yaw_vel: 6.0
-            max_pitch_vel: 6.0
-            time_constant_rc: 0.05
-            time_constant_pc: 0.05
-            track_timeout: 0.1
-            eject_sensitivity: 1.0
-        </rosparam>
+        <rosparam file="$(find rm_planning)/config/$(arg robot_type).yaml" command="load"/>
     </node>
 </launch>
