@@ -14,7 +14,6 @@ PlanningNode::PlanningNode(ros::NodeHandle& nh) : gimbal_cmd_sender_nh_(nh, "gim
                                 &PlanningNode::detectionCallback, this);
 }
 
-
 void PlanningNode::run()
 {
   sendCommand(ros::Time::now());

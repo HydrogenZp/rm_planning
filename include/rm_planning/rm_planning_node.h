@@ -28,7 +28,5 @@ private:
   ros::Time last_valid_detection_time_{};
   double error_x_{};
   double error_y_{};
-
-  geometry_msgs::Point radar_approximate_position_{};
 };
 }  // namespace rm_planning
