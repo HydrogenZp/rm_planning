@@ -57,6 +57,8 @@ private:
   geometry_msgs::Point radar_approximate_position_{};
   std::string radar_frame_id_{};
 
+  bool enable_direct_{ true };
+
   XmlRpc::XmlRpcValue yaw_value_{};
   XmlRpc::XmlRpcValue pitch_value_{};
   double yaw_min_{}, yaw_max_{}, yaw_inside_vel_{}, yaw_outside_vel_{};

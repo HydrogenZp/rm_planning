@@ -45,6 +45,8 @@ PlanningNode::PlanningNode(ros::NodeHandle& nh)
   yaw_direct_ = yaw_inside_vel_;
   pitch_direct_ = pitch_inside_vel_;
 
+  enable_direct_ = nh.param("enable_direct", true);
+
   detection_sub_ = nh.subscribe("/right_camera_Processor/processor/single_result_msg", 1,
                                 &PlanningNode::detectionCallback, this);
   lidar_detection_sub_ =
@@ -170,7 +172,7 @@ void PlanningNode::stateMachine(const ros::Time& time)
   {
     current_state_ = AIMING;
   }
-  else if (hasRadarEstimate(time))
+  else if (enable_direct_ && hasRadarEstimate(time))
   {
     current_state_ = DIRECT;
   }
