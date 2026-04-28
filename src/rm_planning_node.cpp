@@ -49,6 +49,7 @@ PlanningNode::PlanningNode(ros::NodeHandle& nh)
                                 &PlanningNode::detectionCallback, this);
   lidar_detection_sub_ =
       nh.subscribe("/lidar_detector/lidar_detection", 1, &PlanningNode::lidarDetectionCallback, this);
+  mode_sub_ = nh.subscribe("mode_override", 1, &PlanningNode::modeCallback, this);
 }
 
 void PlanningNode::run()
@@ -85,6 +86,12 @@ bool PlanningNode::hasRadarEstimate(const ros::Time& time) const
   return !last_radar_detection_time_.isZero() && (time - last_radar_detection_time_ <= radar_target_timeout_);
 }
 
+void PlanningNode::modeCallback(const std_msgs::Int8::ConstPtr& msg)
+{
+  mode_override_ = msg->data;
+  ROS_INFO_THROTTLE(1.0, "Mode override: %d (0=auto, 1=aim, 2=search)", mode_override_);
+}
+
 void PlanningNode::aim()
 {
   gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::AIM);
@@ -100,8 +107,6 @@ void PlanningNode::direct(const ros::Time& time)
 
   gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::DIRECT);
   gimbal_cmd_sender_->setPoint(radar_target);
-
-  last_radar_detection_time_ = ros::Time();
 }
 
 void PlanningNode::search()
@@ -197,13 +202,17 @@ void PlanningNode::search()
 
 void PlanningNode::stateMachine(const ros::Time& time)
 {
-  if (isAiming(time, last_valid_detection_time_, target_timeout_))
+  if (mode_override_ == 1)
   {
     current_state_ = AIMING;
   }
-  else if (hasRadarEstimate(time))
+  else if (mode_override_ == 2)
   {
-    current_state_ = DIRECT;
+    current_state_ = SEARCHING;
+  }
+  else if (isAiming(time, last_valid_detection_time_, target_timeout_))
+  {
+    current_state_ = AIMING;
   }
   else
   {
@@ -215,12 +224,10 @@ void PlanningNode::stateMachine(const ros::Time& time)
     case AIMING:
       aim();
       break;
-    case DIRECT:
-      direct(time);
-      current_state_ = SEARCHING;
-      break;
     case SEARCHING:
       search();
+      break;
+    default:
       break;
   }
 

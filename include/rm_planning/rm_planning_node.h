@@ -5,6 +5,7 @@
 
 #include <geometry_msgs/PointStamped.h>
 #include <ros/ros.h>
+#include <std_msgs/Int8.h>
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
 
@@ -23,6 +24,7 @@ public:
 private:
   void detectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg);
   void lidarDetectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg);
+  void modeCallback(const std_msgs::Int8::ConstPtr& msg);
   bool isAiming(const ros::Time& time, const ros::Time& last_valid_detection_time,
                 const ros::Duration& target_timeout) const;
   bool hasRadarEstimate(const ros::Time& time) const;
@@ -38,9 +40,11 @@ private:
     SEARCHING
   };
   State current_state_ = SEARCHING;
+  int mode_override_{ 0 };
 
   ros::Subscriber detection_sub_;
   ros::Subscriber lidar_detection_sub_;
+  ros::Subscriber mode_sub_;
   ros::NodeHandle gimbal_cmd_sender_nh_;
   std::unique_ptr<rm_common::GimbalCommandSender> gimbal_cmd_sender_;
 
