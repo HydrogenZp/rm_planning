@@ -63,5 +63,10 @@ private:
   double pitch_min_{}, pitch_max_{}, pitch_inside_vel_{}, pitch_outside_vel_{};
   double yaw_direct_{}, pitch_direct_{};
   double breach_threshold_{ 0.1 };
+  double last_yaw_{ 0. };
+  double last_pitch_{ 0. };
+  ros::Time last_yaw_stamp_{ 0 };
+  ros::Time last_pitch_stamp_{ 0 };
+  ros::Duration stuck_timeout_{ 0.3 };
 };
 }  // namespace rm_planning

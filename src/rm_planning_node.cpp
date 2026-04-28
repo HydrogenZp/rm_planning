@@ -106,14 +106,17 @@ void PlanningNode::direct(const ros::Time& time)
 
 void PlanningNode::search()
 {
+  gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::RATE);
+  gimbal_cmd_sender_->setZero();
+
   geometry_msgs::TransformStamped yaw2pitch;
   try
   {
-    yaw2pitch = tf_buffer_.lookupTransform("pitch", "yaw", ros::Time(0));
+    yaw2pitch = tf_buffer_.lookupTransform("yaw", "pitch", ros::Time(0));
   }
   catch (tf2::TransformException& ex)
   {
-    ROS_WARN("%s", ex.what());
+    ROS_WARN_THROTTLE(1.0, "%s", ex.what());
     return;
   }
   double roll_temp{}, pitch{}, yaw_temp{};
@@ -122,11 +125,11 @@ void PlanningNode::search()
   geometry_msgs::TransformStamped base_link2yaw;
   try
   {
-    base_link2yaw = tf_buffer_.lookupTransform("yaw", "base_link", ros::Time(0));
+    base_link2yaw = tf_buffer_.lookupTransform("base_link", "yaw", ros::Time(0));
   }
   catch (tf2::TransformException& ex)
   {
-    ROS_WARN("%s", ex.what());
+    ROS_WARN_THROTTLE(1.0, "%s", ex.what());
     return;
   }
   double yaw{}, pitch_temp{};
@@ -158,8 +161,36 @@ void PlanningNode::search()
       pitch_direct_ = pitch_outside_vel_;
   }
 
-  gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::RATE);
-  gimbal_cmd_sender_->setZero();
+  if (std::abs(yaw - last_yaw_) < 0.001)
+  {
+    if (!last_yaw_stamp_.isZero() && (ros::Time::now() - last_yaw_stamp_) > stuck_timeout_)
+    {
+      yaw_direct_ = -yaw_direct_;
+      last_yaw_stamp_ = ros::Time::now();
+      ROS_WARN_THROTTLE(1.0, "Yaw stuck at %.3f, reversing.", yaw);
+    }
+  }
+  else
+  {
+    last_yaw_ = yaw;
+    last_yaw_stamp_ = ros::Time::now();
+  }
+
+  if (std::abs(pitch - last_pitch_) < 0.001)
+  {
+    if (!last_pitch_stamp_.isZero() && (ros::Time::now() - last_pitch_stamp_) > stuck_timeout_)
+    {
+      pitch_direct_ = -pitch_direct_;
+      last_pitch_stamp_ = ros::Time::now();
+      ROS_WARN_THROTTLE(1.0, "Pitch stuck at %.3f, reversing.", pitch);
+    }
+  }
+  else
+  {
+    last_pitch_ = pitch;
+    last_pitch_stamp_ = ros::Time::now();
+  }
+
   gimbal_cmd_sender_->getMsg()->rate_yaw = yaw_direct_;
   gimbal_cmd_sender_->getMsg()->rate_pitch = pitch_direct_;
 }

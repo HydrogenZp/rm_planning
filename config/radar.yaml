@@ -3,8 +3,8 @@ target_timeout: 0.1
 radar_target_timeout: 0.1
 min_detection_confidence: 0.0
 
-yaw: [-1.5, 1.5, 0.3, 0.8]
-pitch: [-0.5, 0.5, 0.0, 0.0]
+yaw: [-0.4, 0.4, 0.3, 0.8]
+pitch: [-0.014, 0.25, 0.4, 0.4]
 breach_threshold: 0.1
 
 gimbal_cmd_sender:
