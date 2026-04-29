@@ -12,6 +12,7 @@
 #include <rm_common/decision/command_sender.h>
 #include <rm_common/ori_tool.h>
 #include <rm_radar_msgs/DroneDetection.h>
+#include <rm_radar_msgs/DroneTrackData.h>
 
 namespace rm_planning
 {
@@ -23,7 +24,7 @@ public:
 
 private:
   void detectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg);
-  void lidarDetectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg);
+  void lidarDetectionCallback(const rm_radar_msgs::DroneTrackData::ConstPtr& msg);
   void modeCallback(const std_msgs::Int8::ConstPtr& msg);
   bool isAiming(const ros::Time& time, const ros::Time& last_valid_detection_time,
                 const ros::Duration& target_timeout) const;
@@ -71,6 +72,8 @@ private:
   double last_pitch_{ 0. };
   ros::Time last_yaw_stamp_{ 0 };
   ros::Time last_pitch_stamp_{ 0 };
+  ros::Time search_start_time_{ 0 };
   ros::Duration stuck_timeout_{ 0.3 };
+  ros::Duration search_direct_interval_{ 1.0 };
 };
 }  // namespace rm_planning

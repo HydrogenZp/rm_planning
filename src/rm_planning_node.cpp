@@ -57,9 +57,9 @@ void PlanningNode::run()
   stateMachine(ros::Time::now());
 }
 
-void PlanningNode::lidarDetectionCallback(const rm_radar_msgs::DroneDetection::ConstPtr& msg)
+void PlanningNode::lidarDetectionCallback(const rm_radar_msgs::DroneTrackData::ConstPtr& msg)
 {
-  radar_approximate_position_ = msg->centroid;
+  radar_approximate_position_ = msg->position;
   radar_frame_id_ = msg->header.frame_id;
   last_radar_detection_time_ = msg->header.stamp.isZero() ? ros::Time::now() : msg->header.stamp;
 }
@@ -111,6 +111,24 @@ void PlanningNode::direct(const ros::Time& time)
 
 void PlanningNode::search()
 {
+  ros::Time now = ros::Time::now();
+
+  if (!search_start_time_.isZero() && (now - search_start_time_) >= search_direct_interval_)
+  {
+    search_start_time_ = now;
+    if (hasRadarEstimate(now))
+    {
+      geometry_msgs::PointStamped pt;
+      pt.header.stamp = last_radar_detection_time_.isZero() ? now : last_radar_detection_time_;
+      pt.header.frame_id = radar_frame_id_;
+      pt.point = radar_approximate_position_;
+
+      gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::DIRECT);
+      gimbal_cmd_sender_->setPoint(pt);
+      return;
+    }
+  }
+
   gimbal_cmd_sender_->setMode(rm_msgs::GimbalCmd::RATE);
   gimbal_cmd_sender_->setZero();
 
@@ -202,6 +220,8 @@ void PlanningNode::search()
 
 void PlanningNode::stateMachine(const ros::Time& time)
 {
+  State prev = current_state_;
+
   if (mode_override_ == 1)
   {
     current_state_ = AIMING;
@@ -218,6 +238,9 @@ void PlanningNode::stateMachine(const ros::Time& time)
   {
     current_state_ = SEARCHING;
   }
+
+  if (current_state_ == SEARCHING && prev != SEARCHING)
+    search_start_time_ = ros::Time::now();
 
   switch (current_state_)
   {
